@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Awareness Mirror — Find Your Information–Awareness Signature</title>
+  <meta name="description" content="Paste a paragraph. Get your Information–Awareness Signature: archetype, coherence score, and a shareable card image. 100% private—runs in your browser."/>
+  <meta property="og:title" content="Awareness Mirror — Your Information–Awareness Signature" />
+  <meta property="og:description" content="Paste a paragraph. Get your archetype + shareable card. Private: runs entirely in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=" />
+  <style>
+    :root{
+      --bg:#0b0d10;--card:#12151a;--muted:#a3adbd;--text:#e7edf5;--accent:#8be9fd;--accent2:#80ffea;--ok:#50fa7b;--warn:#ffb86c;--bad:#ff5555;
+      --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial}
+    body{background:radial-gradient(1200px 800px at 70% -10%,rgba(139,233,253,.08),transparent),radial-gradient(900px 700px at -20% 120%,rgba(128,255,234,.07),transparent),var(--bg);color:var(--text)}
+    .wrap{max-width:980px;margin:0 auto;padding:32px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:24px}
+    .title{display:flex;gap:12px;align-items:center}
+    .logo{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#9a8cff 60%,#ff79c6);box-shadow:var(--shadow)}
+    h1{font-size:clamp(22px,4vw,36px);margin:0;letter-spacing:.2px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.0));border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:var(--shadow)}
+    .grid{display:grid;grid-template-columns:1.2fr .9fr;gap:18px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr;}}
+    textarea{width:100%;min-height:200px;background:#0f1217;color:var(--text);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;resize:vertical;outline:none}
+    .hint{color:var(--muted);font-size:13px;margin-top:8px}
+    .btn{appearance:none;border:none;border-radius:12px;padding:14px 18px;color:#041016;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .ghost{background:transparent;color:var(--accent);border:1px solid rgba(139,233,253,.3)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .pane{padding:16px}
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{background:#0f1217;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px}
+    .metric b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+    .metric span{font-size:20px}
+    .result{padding:16px;background:#0f1217;border:1px solid rgba(255,255,255,.06);border-radius:14px}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;background:linear-gradient(135deg,#2d3748,#1a202c);border:1px solid rgba(255,255,255,.08);color:#c3d0e6}
+    .score{font-size:42px;font-weight:800;letter-spacing:.5px}
+    footer{margin-top:28px;color:var(--muted);font-size:12px;text-align:center}
+    .share{display:flex;gap:8px;flex-wrap:wrap}
+    .small{font-size:12px;color:var(--muted)}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);}
+    .link{color:var(--accent)}
+    .subtitle{color:#b7c6db}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Awareness Mirror</h1>
+          <div class="subtitle">Paste a paragraph → get your Information–Awareness Signature (archetype + coherence score). 100% private — runs in your browser.</div>
+        </div>
+      </div>
+      <button id="demoBtn" class="btn ghost" title="Paste demo text">Try demo</button>
+    </header>
+
+    <div class="grid card">
+      <div class="pane">
+        <label for="text"><b>1) Paste your thoughts</b></label>
+        <textarea id="text" placeholder="Write or paste ~120+ words about what matters to you right now…"></textarea>
+        <div class="hint">Tip: the more honest and detailed you are, the more accurate your signature will feel.</div>
+        <div class="actions" style="margin-top:12px">
+          <button id="analyzeBtn" class="btn">Analyze Signature</button>
+          <button id="resetBtn" class="btn ghost">Reset</button>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="result" id="result" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <div>
+              <div class="badge" id="archBadge">Archetype</div>
+              <div class="score" id="score">—</div>
+            </div>
+            <canvas id="card" width="900" height="470" style="display:none"></canvas>
+          </div>
+          <div style="margin-top:8px" id="archDesc" class="subtitle"></div>
+          <div class="metrics" style="margin-top:12px">
+            <div class="metric"><b>Clarity</b><span id="clarity">—</span></div>
+            <div class="metric"><b>Originality</b><span id="originality">—</span></div>
+            <div class="metric"><b>Emotion</b><span id="emotion">—</span></div>
+            <div class="metric"><b>Focus</b><span id="focus">—</span></div>
+          </div>
+          <div class="share" style="margin-top:14px">
+            <button id="downloadBtn" class="btn">Download Share Card</button>
+            <button id="copyTextBtn" class="btn ghost">Copy Summary</button>
+          </div>
+        </div>
+        <div id="placeholder" class="small">Your signature card will appear here after analysis. Nothing you write leaves your device.</div>
+      </div>
+    </div>
+
+    <footer>
+      Built for instantaneous informational resonance. No accounts, no tracking, just reflection.
+    </footer>
+  </div>
+
+<script>
+// Lightweight, client-only analysis (no external APIs)
+function words(t){return (t.toLowerCase().match(/[a-zA-ZÀ-ÖØ-öø-ÿ']+/g)||[]) }
+function sentences(t){return (t.match(/[.!?]+\s|\n|$/g)||[]).length||1}
+function uniq(arr){return [...new Set(arr)]}
+function shannonEntropy(str){if(!str) return 0;const map={};for(const ch of str){map[ch]=(map[ch]||0)+1}const len=str.length;let H=0;for(const k in map){const p=map[k]/len;H+=-p*Math.log2(p)}return H}
+
+const SENT_POS=["love","joy","grateful","excited","calm","hope","proud","inspired","safe","peace"],
+      SENT_NEG=["angry","afraid","sad","tired","anxious","guilty","shame","resent","stuck","hopeless"];
+
+function analyzeText(t){
+  const w=words(t), sCount=sentences(t), wCount=w.length;
+  const unique=uniq(w), ttr = wCount? unique.length/wCount:0;
+  const avgLen = wCount/sCount;
+  const chars = t.replace(/\s+/g,'');
+  const entropy = shannonEntropy(chars); // 0–~6 for english text
+  // Flesch Reading Ease (approx)
+  const syllables = w.reduce((acc,wd)=>acc+approxSyllables(wd),0);
+  const flesch = 206.835 - 1.015*(wCount/sCount) - 84.6*(syllables/Math.max(1,wCount));
+  // Sentiment
+  let pos=0,neg=0; for(const wd of w){ if(SENT_POS.includes(wd)) pos++; if(SENT_NEG.includes(wd)) neg++; }
+  const sentiment = (pos - neg) / Math.max(1, wCount) ;
+  // Focus proxy: repetition of key stems
+  const stems = {};
+  for(const wd of w){const st=wd.slice(0,5); stems[st]=(stems[st]||0)+1}
+  const top = Object.values(stems).sort((a,b)=>b-a)[0]||0;
+  const focus = Math.min(1, top / Math.max(3, sCount*0.8));
+
+  // Normalize to 0..100
+  const clarity = clamp(norm(flesch, 30, 80)*100,0,100);
+  const originality = clamp(norm(ttr, 0.25, 0.6)*100*0.6 + norm(entropy, 3.6, 4.8)*100*0.4,0,100);
+  const emotion = clamp(norm(sentiment, -0.02, 0.04)*100,0,100);
+  const focusPct = clamp(focus*100,0,100);
+
+  const score = Math.round( 0.35*clarity + 0.3*originality + 0.2*focusPct + 0.15*emotion );
+
+  const arche = pickArchetype({clarity, originality, emotion, focus:focusPct, score});
+  return {clarity, originality, emotion, focus:focusPct, score, arche};
+}
+
+function approxSyllables(w){
+  w = w.toLowerCase().replace(/e$/,'');
+  const m = w.match(/[aeiouy]+/g); return m? m.length:1;
+}
+function norm(v,min,max){return (v-min)/(max-min)}
+function clamp(v,min,max){return Math.min(max,Math.max(min,v))}
+
+const ARCHETYPES=[
+  {name:"Quantum Synthesizer", desc:"You fuse logic and imagination, connecting distant ideas into elegant patterns.", weight:(m)=>0.35*sc(m.originality)+0.25*sc(m.clarity)+0.15*sc(m.emotion)+0.25*sc(m.focus)},
+  {name:"Empathic Navigator", desc:"You read emotional currents and steer toward meaning and connection.", weight:(m)=>0.45*sc(m.emotion)+0.25*sc(m.clarity)+0.15*sc(m.originality)+0.15*sc(m.focus)},
+  {name:"Pragmatic Architect", desc:"You design clear structures and systems that make progress inevitable.", weight:(m)=>0.45*sc(m.clarity)+0.3*sc(m.focus)+0.15*sc(m.originality)+0.1*sc(m.emotion)},
+  {name:"Visionary Divergent", desc:"You challenge assumptions and explore alternative realities with courage.", weight:(m)=>0.5*sc(m.originality)+0.2*sc(m.emotion)+0.2*sc(m.clarity)+0.1*sc(m.focus)},
+  {name:"Stoic Analyst", desc:"You strip noise from signal and pursue truth with disciplined calm.", weight:(m)=>0.5*sc(m.focus)+0.3*sc(m.clarity)+0.1*sc(m.originality)+0.1*sc(m.emotion)},
+  {name:"Playful Explorer", desc:"You learn by doing, embracing curiosity and rapid iteration.", weight:(m)=>0.45*sc(m.originality)+0.25*sc(m.emotion)+0.15*sc(m.focus)+0.15*sc(m.clarity)}
+];
+function sc(x){return x/100}
+function pickArchetype(m){
+  let best=null, bestW=-1;
+  for(const a of ARCHETYPES){ const w=a.weight(m); if(w>bestW){bestW=w; best=a} }
+  return {name:best.name, desc:best.desc};
+}
+
+function renderCard(canvas, data){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height; ctx.clearRect(0,0,W,H);
+  // bg
+  const grad=ctx.createLinearGradient(0,0,W,H); grad.addColorStop(0,'#0b0d10'); grad.addColorStop(1,'#141c24');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  // deco
+  for(let i=0;i<3;i++){ const g=ctx.createRadialGradient( (i*180)+200, 120+i*70, 10, (i*180)+200, 120+i*70, 280);
+    const colors=['#8be9fd22','#80ffea22','#9a8cff22']; g.addColorStop(0,colors[i%colors.length]); g.addColorStop(1,'#00000000'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc((i*180)+200,120+i*70,280,0,Math.PI*2); ctx.fill(); }
+  // title
+  ctx.fillStyle='#cfe8ff'; ctx.font='700 28px Inter, Segoe UI, Arial'; ctx.fillText('AWARENESS MIRROR', 32, 48);
+  // archetype
+  ctx.fillStyle='#e8f3ff'; ctx.font='800 40px Inter, Segoe UI, Arial'; ctx.fillText(data.arche.name.toUpperCase(), 32, 110);
+  // score
+  ctx.fillStyle='#8be9fd'; ctx.font='800 80px Inter, Segoe UI, Arial'; ctx.fillText(String(data.score).padStart(3,' '), 32, 200);
+  ctx.fillStyle='#9ab6cc'; ctx.font='600 18px Inter, Segoe UI, Arial'; ctx.fillText('COHERENCE', 32, 226);
+  // metrics bars
+  const metrics=[['CLARITY',data.clarity],['ORIGINALITY',data.originality],['EMOTION',data.emotion],['FOCUS',data.focus]];
+  let y=270; for(const [label,val] of metrics){
+    ctx.fillStyle='#9ab6cc'; ctx.font='700 14px Inter, Segoe UI, Arial'; ctx.fillText(label, 32, y);
+    // bar bg
+    ctx.fillStyle='#0f1720'; ctx.fillRect(150, y-12, 700, 12);
+    const g2=ctx.createLinearGradient(150,0,150+7*val,0); g2.addColorStop(0,'#8be9fd'); g2.addColorStop(1,'#80ffea');
+    ctx.fillStyle=g2; ctx.fillRect(150, y-12, 7*val, 12);
+    y+=40;
+  }
+  // footer
+  ctx.fillStyle='#6f859c'; ctx.font='600 14px Inter, Segoe UI, Arial'; ctx.fillText('Runs 100% in your browser · Share your signature', 32, H-24);
+}
+
+const textEl = document.getElementById('text');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const resetBtn = document.getElementById('resetBtn');
+const demoBtn = document.getElementById('demoBtn');
+const resultEl = document.getElementById('result');
+const placeholderEl = document.getElementById('placeholder');
+const scoreEl = document.getElementById('score');
+const archBadge = document.getElementById('archBadge');
+const archDesc = document.getElementById('archDesc');
+const clarityEl = document.getElementById('clarity');
+const originalityEl = document.getElementById('originality');
+const emotionEl = document.getElementById('emotion');
+const focusEl = document.getElementById('focus');
+const cardCanvas = document.getElementById('card');
+const downloadBtn = document.getElementById('downloadBtn');
+const copyTextBtn = document.getElementById('copyTextBtn');
+
+analyzeBtn.addEventListener('click', ()=>{
+  const t = textEl.value.trim();
+  if(t.length<60){ alert('Please write ~120+ words for best results.'); return }
+  const res = analyzeText(t);
+  scoreEl.textContent = res.score;
+  archBadge.textContent = res.arche.name;
+  archDesc.textContent = res.arche.desc;
+  clarityEl.textContent = Math.round(res.clarity)+"%";
+  originalityEl.textContent = Math.round(res.originality)+"%";
+  emotionEl.textContent = Math.round(res.emotion)+"%";
+  focusEl.textContent = Math.round(res.focus)+"%";
+  placeholderEl.hidden = true; resultEl.hidden = false;
+  cardCanvas.style.display='block';
+  renderCard(cardCanvas, res);
+});
+
+resetBtn.addEventListener('click',()=>{ textEl.value=''; resultEl.hidden=true; placeholderEl.hidden=false; })
+
+demoBtn.addEventListener('click',()=>{
+  textEl.value = `I am building momentum through disciplined curiosity. I focus on one meaningful problem at a time and turn confusion into clarity by writing out the steps. I practice small experiments daily, measure the signal, and trim noise. I am grateful for the people I can help, and I move calmly even when I feel pressure. My work blends science and art; I connect unlikely ideas until a simple pattern emerges. Progress compounds when I protect my attention, breathe, and act. I am here to learn, serve, and ship.`;
+});
+
+downloadBtn.addEventListener('click',()=>{
+  const url = cardCanvas.toDataURL('image/png');
+  const a = document.createElement('a'); a.href=url; a.download='awareness-mirror-signature.png'; a.click();
+});
+
+copyTextBtn.addEventListener('click',()=>{
+  const txt = `${archBadge.textContent} — Coherence ${scoreEl.textContent}%\nClarity ${clarityEl.textContent} · Originality ${originalityEl.textContent} · Emotion ${emotionEl.textContent} · Focus ${focusEl.textContent}\nGet yours: Awareness Mirror`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    copyTextBtn.textContent='Copied!'; setTimeout(()=>copyTextBtn.textContent='Copy Summary',1500)
+  })
+})
+</script>
+</body>
+</html>
